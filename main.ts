@@ -8,20 +8,27 @@ const LINE =
 const OUT_DIR = "/output";
 const OUT_FILE = `${OUT_DIR}/entry.txt`;
 
-function main(): void {
-  const chars = [...LINE];
+// Self-check: the line must satisfy the entry gate before anything is
+// written — 1-200 characters, valid UTF-8, and not whitespace-only.
+function validate(line: string): void {
+  const chars = [...line];
   if (chars.length < 1 || chars.length > 200) {
     throw new Error(`entry must be 1-200 characters, got ${chars.length}`);
   }
-  if (LINE.trim().length === 0) {
+  if (line.trim().length === 0) {
     throw new Error("entry must not be only whitespace");
   }
   // Gate: valid UTF-8 (round-trip through a Buffer proves it).
-  const bytes = Buffer.from(LINE, "utf8");
-  if (bytes.toString("utf8") !== LINE) {
+  const bytes = Buffer.from(line, "utf8");
+  if (bytes.toString("utf8") !== line) {
     throw new Error("entry is not valid UTF-8");
   }
+}
 
+function main(): void {
+  validate(LINE);
+
+  const bytes = Buffer.from(LINE, "utf8");
   mkdirSync(OUT_DIR, { recursive: true });
   writeFileSync(OUT_FILE, bytes);
 
@@ -30,7 +37,7 @@ function main(): void {
   if (written !== LINE) {
     throw new Error("verification failed: written file does not match the line");
   }
-  console.log(`Wrote ${chars.length} characters to ${OUT_FILE}`);
+  console.log(`Wrote ${[...LINE].length} characters to ${OUT_FILE}`);
 }
 
 main();
